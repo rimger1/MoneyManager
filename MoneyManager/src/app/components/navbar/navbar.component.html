@@ -17,7 +17,7 @@
         <i class="bi bi-person-circle fs-5 me-2"></i>
         <span class="d-none d-sm-inline">{{ (authService.user$ | async)?.username }}</span>
       </button>
-      <ul class="dropdown-menu user-menu" [class.show]="userMenuOpen()">
+      <ul class="dropdown-menu user-menu end-0" [class.show]="userMenuOpen()">
         <li>
           <a class="dropdown-item" routerLink="/profile" (click)="userMenuOpen.set(false)">
             <i class="bi bi-person me-2"></i>Profil
