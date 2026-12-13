@@ -1,1 +1,208 @@
-<p>transactions works!</p>
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Tranzakciók</h1>
+    <button class="btn btn-primary" (click)="open()"><i class="bi bi-plus-lg me-1"></i>Új tranzakció</button>
+  </div>
+
+  @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center">
+          <i class="bi bi-arrow-down-circle fs-1 text-success me-3"></i>
+          <div>
+            <div class="small text-body-secondary">Bevételek</div>
+            <div class="fs-4 fw-bold">{{ money(income()) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center">
+          <i class="bi bi-arrow-up-circle fs-1 text-danger me-3"></i>
+          <div>
+            <div class="small text-body-secondary">Kiadások</div>
+            <div class="fs-4 fw-bold">{{ money(expense()) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center">
+          <i class="bi bi-graph-up fs-1 me-3" [class.text-success]="income() >= expense()" [class.text-danger]="income() < expense()"></i>
+          <div>
+            <div class="small text-body-secondary">Eredmény</div>
+            <div class="fs-4 fw-bold">{{ money(income() - expense()) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div [class]="formOpen() ? 'col-12 col-xl-8' : 'col-12'">
+      <form class="card mb-4" [formGroup]="filter" (ngSubmit)="apply()">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Szűrés</h2>
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label class="form-label small text-body-secondary">Keresés</label>
+              <input class="form-control" placeholder="Megjegyzés..." [value]="search()"
+                     (input)="search.set($any($event.target).value); page.set(1)">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small text-body-secondary">Ettől</label>
+              <input type="date" class="form-control" formControlName="from">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small text-body-secondary">Eddig</label>
+              <input type="date" class="form-control" formControlName="to">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small text-body-secondary">Pénztárca</label>
+              <select class="form-select" formControlName="wallet_id">
+                <option [ngValue]="0">Összes</option>
+                @for (w of wallets(); track w.ID) { <option [ngValue]="w.ID">{{ w.name }}</option> }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small text-body-secondary">Kategória</label>
+              <select class="form-select" formControlName="category_id">
+                <option [ngValue]="0">Összes</option>
+                @for (c of categories(); track c.ID) { <option [ngValue]="c.ID">{{ c.name }}</option> }
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small text-body-secondary">Típus</label>
+              <select class="form-select" formControlName="type">
+                <option value="">Összes</option>
+                <option value="income">Bevétel</option>
+                <option value="expense">Kiadás</option>
+              </select>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-secondary" (click)="clearFilters()">Szűrők törlése</button>
+            <button class="btn btn-primary">Keresés</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Tranzakciók listája</h2>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th role="button" (click)="sort('date')">Dátum <i class="bi bi-arrow-down-up small"></i></th>
+                  <th>Kategória</th>
+                  <th>Pénztárca</th>
+                  <th>Megjegyzés</th>
+                  <th class="text-end" role="button" (click)="sort('amount')">Összeg <i class="bi bi-arrow-down-up small"></i></th>
+                  <th class="text-end">Műveletek</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (t of visible(); track t.id) {
+                  <tr>
+                    <td class="text-nowrap">{{ t.date | date: 'yyyy.MM.dd.' }}</td>
+                    <td><i class="bi me-2" [class]="category(t.category_id)?.icon"></i>{{ category(t.category_id)?.name ?? '–' }}</td>
+                    <td>{{ walletName(t.wallet_id) }}</td>
+                    <td>{{ t.description }}</td>
+                    <td class="text-end text-nowrap" [class.text-success]="t.type === 'income'" [class.text-danger]="t.type === 'expense'">
+                      {{ t.type === 'income' ? '+' : '−' }}{{ money(t.amount) }}
+                    </td>
+                    <td class="text-end text-nowrap">
+                      <button class="btn btn-sm btn-outline-primary me-1" aria-label="Szerkesztés" (click)="open(t)"><i class="bi bi-pencil"></i></button>
+                      <button class="btn btn-sm btn-outline-danger" aria-label="Törlés" (click)="toDelete.set(t)"><i class="bi bi-trash"></i></button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="text-center">Nincs még tranzakció.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="small text-body-secondary">Találatok: {{ filtered().length }}</span>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn btn-sm btn-outline-secondary" [disabled]="current() === 1" (click)="page.set(current() - 1)">‹</button>
+              <span class="small">{{ current() }} / {{ pages() }}</span>
+              <button class="btn btn-sm btn-outline-secondary" [disabled]="current() === pages()" (click)="page.set(current() + 1)">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (formOpen()) {
+      <div class="col-12 col-xl-4">
+        <form class="card" [formGroup]="form" (ngSubmit)="save()">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h5 mb-0">{{ editId() === null ? 'Új tranzakció' : 'Tranzakció szerkesztése' }}</h2>
+              <button type="button" class="btn-close" aria-label="Bezárás" (click)="formOpen.set(false)"></button>
+            </div>
+
+            <div class="btn-group w-100 mb-3">
+              <input type="radio" class="btn-check" id="income" value="income" formControlName="type" (change)="form.patchValue({ category_id: 0 })">
+              <label class="btn btn-outline-success" for="income">Bevétel</label>
+              <input type="radio" class="btn-check" id="expense" value="expense" formControlName="type" (change)="form.patchValue({ category_id: 0 })">
+              <label class="btn btn-outline-danger" for="expense">Kiadás</label>
+            </div>
+
+            <label class="form-label">Pénztárca</label>
+            <select class="form-select mb-3" formControlName="wallet_id">
+              <option [ngValue]="0" disabled>Válassz...</option>
+              @for (w of wallets(); track w.ID) { <option [ngValue]="w.ID">{{ w.name }}</option> }
+            </select>
+
+            <label class="form-label">Kategória</label>
+            <select class="form-select mb-3" formControlName="category_id">
+              <option [ngValue]="0" disabled>Válassz...</option>
+              @for (c of categoriesOfType(); track c.ID) { <option [ngValue]="c.ID">{{ c.name }}</option> }
+            </select>
+
+            <label class="form-label">Összeg (Ft)</label>
+            <input type="number" step="0.01" class="form-control mb-3" formControlName="amount">
+
+            <label class="form-label">Dátum</label>
+            <input type="date" class="form-control mb-3" formControlName="date">
+
+            <label class="form-label">Megjegyzés</label>
+            <textarea class="form-control" rows="3" formControlName="description"></textarea>
+
+            @if (form.invalid && form.touched) {
+              <div class="text-danger small mt-2">Tölts ki minden mezőt, az összeg legyen nagyobb 0-nál.</div>
+            }
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+              <button type="button" class="btn btn-secondary" (click)="formOpen.set(false)">Mégse</button>
+              <button class="btn btn-primary">Mentés</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    }
+  </div>
+</div>
+
+@if (toDelete()) {
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body">Biztosan törlöd ezt a tranzakciót?</div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="toDelete.set(null)">Mégse</button>
+          <button class="btn btn-danger" (click)="remove()">Törlés</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+}

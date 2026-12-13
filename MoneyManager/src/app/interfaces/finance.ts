@@ -27,3 +27,4 @@ export interface MonthlyResult {
   income: string;
   expenses: string;
 }
+
