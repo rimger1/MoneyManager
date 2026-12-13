@@ -16,6 +16,10 @@ export class AuthService {
     return sessionStorage.getItem(this.tokenName);
   }
 
+  get currentUser() {
+    return this.user.value;
+  }
+
   register(data: RegisterData) {
     return this.apiService.insert('auth/register', data);
   }
@@ -33,6 +37,11 @@ export class AuthService {
     if (remember) localStorage.setItem(this.tokenName, token);
     else localStorage.removeItem(this.tokenName);
     this.user.next(this.decode());
+  }
+
+  updateUser(data: Partial<TokenUser>) {
+    const user = this.user.value;
+    if (user) this.user.next({ ...user, ...data });
   }
 
   logout() {

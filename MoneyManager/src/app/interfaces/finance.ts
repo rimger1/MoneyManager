@@ -8,6 +8,8 @@ export interface Wallet {
 export interface Category {
   ID: number;
   name: string;
+  type: 'income' | 'expense';
+  icon: string;
 }
 
 export interface Transaction {

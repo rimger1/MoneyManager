@@ -1,0 +1,24 @@
+.profile-header {
+  border-top: 4px solid var(--bs-primary);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--bs-primary), #6ea8fe);
+  color: #fff;
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.card {
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: var(--bs-primary);
+  }
+}

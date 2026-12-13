@@ -12,7 +12,6 @@ export class ApiServices {
 
   tokenHeader(): Record<string, string> {
     const token = sessionStorage.getItem(this.tokenName);
-    localStorage.removeItem(this.tokenName);
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
@@ -34,6 +33,10 @@ export class ApiServices {
 
   replace(table: string, id: number, data: object) {
     return this.check(this.http.put(`${this.server}/${table}/${id}`, data, { headers: this.tokenHeader() }));
+  }
+
+  put(table: string, data: object) {
+    return this.check(this.http.put(`${this.server}/${table}`, data, { headers: this.tokenHeader() }));
   }
 
   delete(table: string, id: number) {
