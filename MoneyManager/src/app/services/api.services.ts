@@ -12,6 +12,7 @@ export class ApiServices {
 
   tokenHeader(): Record<string, string> {
     const token = sessionStorage.getItem(this.tokenName);
+    localStorage.removeItem(this.tokenName);
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 

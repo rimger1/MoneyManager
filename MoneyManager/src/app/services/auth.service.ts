@@ -24,29 +24,35 @@ export class AuthService {
     return this.apiService.insert('auth/login', data);
   }
 
-  saveToken(token: string) {
+  isLoggedIn() {
+    return this.decode() !== null;
+  }
+
+  saveToken(token: string, remember = false) {
     sessionStorage.setItem(this.tokenName, token);
+    if (remember) localStorage.setItem(this.tokenName, token);
+    else localStorage.removeItem(this.tokenName);
     this.user.next(this.decode());
   }
 
   logout() {
     sessionStorage.removeItem(this.tokenName);
+    localStorage.removeItem(this.tokenName);
     this.user.next(null);
-  }
-
-  isLoggedIn() {
-    return this.decode() !== null;
   }
 
   // a token középső részéből kiolvassa a felhasználót
   private decode(): TokenUser | null {
-    const token = sessionStorage.getItem(environment.tokenName);
+    const name = environment.tokenName;
+    const token = sessionStorage.getItem(name) ?? localStorage.getItem(name);
     if (!token) return null;
     try {
       const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
       const data = JSON.parse(new TextDecoder().decode(bytes));
-      return data.exp * 1000 > Date.now() ? data : null;
+      if (data.exp * 1000 <= Date.now()) return null;
+      sessionStorage.setItem(name, token);
+      return data;
     } catch {
       return null;
     }
