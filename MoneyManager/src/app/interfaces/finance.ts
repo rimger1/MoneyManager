@@ -28,3 +28,10 @@ export interface MonthlyResult {
   expenses: string;
 }
 
+export interface Category {
+  ID: number;
+  name: string;
+  type: 'income' | 'expense';
+  color: string;
+  icon: string;
+}
