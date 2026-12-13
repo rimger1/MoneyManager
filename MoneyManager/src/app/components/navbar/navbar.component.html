@@ -1,1 +1,34 @@
-<p>navbar works!</p>
+<nav class="navbar bg-body border-bottom px-3">
+  <button class="btn d-lg-none" type="button" aria-label="Menü" (click)="toggleMenu.emit()">
+    <i class="bi bi-list fs-4"></i>
+  </button>
+
+  <a class="navbar-brand fw-bold d-lg-none" routerLink="/dashboard">
+    <i class="bi bi-bar-chart-fill text-success me-1"></i>MoneyManager
+  </a>
+
+  <div class="d-flex align-items-center gap-2 ms-auto">
+    <button class="btn btn-light rounded-circle" type="button" aria-label="Téma váltása" (click)="toggleTheme()">
+      <i class="bi" [class.bi-moon]="!dark()" [class.bi-sun]="dark()"></i>
+    </button>
+
+    <div class="dropdown">
+      <button class="btn dropdown-toggle" type="button" (click)="userMenuOpen.set(!userMenuOpen())">
+        <i class="bi bi-person-circle fs-5 me-2"></i>
+        <span class="d-none d-sm-inline">{{ (authService.user$ | async)?.username }}</span>
+      </button>
+      <ul class="dropdown-menu user-menu" [class.show]="userMenuOpen()">
+        <li>
+          <a class="dropdown-item" routerLink="/profile" (click)="userMenuOpen.set(false)">
+            <i class="bi bi-person me-2"></i>Profil
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item text-danger" routerLink="/logout" (click)="userMenuOpen.set(false)">
+            <i class="bi bi-box-arrow-right me-2"></i>Kijelentkezés
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
