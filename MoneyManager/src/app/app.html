@@ -1,4 +1,6 @@
 @if (authService.user$ | async) {
   <app-navbar></app-navbar>
 }
-<router-outlet />
+<main [class.page]="authService.user$ | async">
+  <router-outlet />
+</main>

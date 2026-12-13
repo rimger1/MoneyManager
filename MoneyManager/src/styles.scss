@@ -6,7 +6,15 @@
   --brand-blue: #0d6efd;
 }
 
+/* a felső sáv görgetéskor is fent marad */
+app-navbar {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
 /* hely az oldalsó menünek */
 @media (min-width: 992px) {
-  app-navbar, app-dashboard { display: block; margin-left: var(--sidebar-width); }
+  app-navbar, main.page { display: block; margin-left: var(--sidebar-width); }
 }

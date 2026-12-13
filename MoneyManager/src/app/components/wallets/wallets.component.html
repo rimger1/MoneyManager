@@ -1,1 +1,100 @@
-<p>wallets works!</p>
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Pénztárcák</h1>
+    <button class="btn btn-primary" (click)="open()"><i class="bi bi-plus-lg me-1"></i>Új pénztárca</button>
+  </div>
+
+  @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+  @if (loading()) {
+    <div class="text-center"><div class="spinner-border text-primary"></div></div>
+  } @else {
+    <div class="row g-3">
+      @for (w of wallets(); track w.ID) {
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h2 class="h5"><i class="bi bi-wallet2 me-2 text-primary"></i>{{ w.name }}</h2>
+              <p class="text-body-secondary mb-2">{{ w.description }}</p>
+              <div class="fs-4 fw-bold">{{ money(w.balance) }}</div>
+            </div>
+            <div class="card-footer d-flex gap-2">
+              <button class="btn btn-sm btn-outline-primary me-auto" (click)="show(w)">Tranzakciók</button>
+              <button class="btn btn-sm btn-warning" (click)="open(w)">Szerkesztés</button>
+              <button class="btn btn-sm btn-danger" (click)="toDelete.set(w)">Törlés</button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <p class="text-body-secondary">Még nincs pénztárcád.</p>
+      }
+    </div>
+  }
+
+  @if (selected(); as wallet) {
+    <h2 class="h5 mt-4">{{ wallet.name }} tranzakciói</h2>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr><th>Dátum</th><th>Megjegyzés</th><th class="text-end">Összeg</th></tr>
+        </thead>
+        <tbody>
+          @for (t of transactions(); track t.id) {
+            <tr>
+              <td>{{ t.date | date: 'yyyy.MM.dd.' }}</td>
+              <td>{{ t.description }}</td>
+              <td class="text-end" [class.text-success]="t.type === 'income'" [class.text-danger]="t.type === 'expense'">
+                {{ t.type === 'income' ? '+' : '−' }}{{ money(t.amount) }}
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="text-center">Nincs még tranzakció.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (formOpen() || toDelete()) {
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        @if (formOpen()) {
+          <form [formGroup]="form" (ngSubmit)="save()">
+            <div class="modal-header">
+              <h2 class="modal-title h5">{{ editId() === null ? 'Új pénztárca' : 'Pénztárca szerkesztése' }}</h2>
+              <button type="button" class="btn-close" aria-label="Bezárás" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+              <label class="form-label" for="name">Név</label>
+              <input id="name" class="form-control mb-3" formControlName="wallet_name">
+
+              <label class="form-label" for="desc">Leírás</label>
+              <input id="desc" class="form-control mb-3" formControlName="wallet_description">
+
+              <label class="form-label" for="balance">{{ editId() === null ? 'Nyitóegyenleg' : 'Egyenleg' }}</label>
+              <input id="balance" type="number" step="0.01" class="form-control" formControlName="wallet_balance">
+
+              @if (form.invalid && form.touched) {
+                <div class="text-danger small mt-2">Tölts ki minden mezőt. Az új pénztárca egyenlege legyen nagyobb 0-nál.</div>
+              }
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" (click)="close()">Mégse</button>
+              <button class="btn btn-primary">Mentés</button>
+            </div>
+          </form>
+        } @else {
+          <div class="modal-body">Biztosan törlöd ezt a pénztárcát: <strong>{{ toDelete()?.name }}</strong>?</div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="close()">Mégse</button>
+            <button class="btn btn-danger" (click)="remove()">Törlés</button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+}

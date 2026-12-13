@@ -31,7 +31,6 @@
           <span class="card-body d-block">
             <span class="d-block fw-semibold"><i class="bi bi-wallet2 me-2 text-primary"></i>{{ wallet.name }}</span>
             <span class="d-block fs-5 mt-2">{{ money(wallet.balance) }}</span>
-            <span class="d-block small text-body-secondary">HUF</span>
             <span class="d-block small mt-1" *ngIf="selected()?.ID === wallet.ID">{{ wallet.description }}</span>
           </span>
         </button>
