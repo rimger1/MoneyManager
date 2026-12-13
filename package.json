@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@angular/cli": "^21.2.31",
+    "bootstrap": "^5.3.9"
+  }
+}

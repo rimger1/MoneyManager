@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MessageComponent } from './components/message/message.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
@@ -10,5 +10,5 @@ import { NavbarComponent } from './components/navbar/navbar.component';
   styleUrl: './app.scss'
 })
 export class App {
-  protected readonly title = signal('MoneyManager');
+  
 }
