@@ -18,3 +18,26 @@ app-navbar {
 @media (min-width: 992px) {
   app-navbar, main.page { display: block; margin-left: var(--sidebar-width); }
 }
+
+[data-bs-theme="light"] body {
+  background-color: #f0f4f9;
+}
+
+[data-bs-theme="dark"] body {
+  background-color: #1a1f27;
+}
+
+.card,
+.modal-content {
+  box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .1);
+  --bs-card-border-width: 0;
+  --bs-modal-border-width: 0;
+}
+
+app-navbar {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .10);
+}
+
+.card.border-primary {
+  box-shadow: 0 0 0 2px var(--bs-primary), 0 .125rem .5rem rgba(0, 0, 0, .1);
+}
