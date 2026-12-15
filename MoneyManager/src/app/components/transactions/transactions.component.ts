@@ -1,6 +1,7 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
-import { HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiServices } from '../../services/api.services';
 import { Category, Transaction, Wallet } from '../../interfaces/finance';
@@ -29,6 +30,8 @@ export class TransactionsComponent implements OnInit {
   error = signal('');
 
   filter = this.fb.nonNullable.group({ from: '', to: '', wallet_id: 0, category_id: 0, type: '' });
+  // a szűrő minden változása azonnal frissíti a táblázatot
+  private filterValue = toSignal(this.filter.valueChanges, { initialValue: this.filter.getRawValue() });
 
   form = this.fb.nonNullable.group({
     type: 'expense' as 'income' | 'expense',
@@ -39,13 +42,22 @@ export class TransactionsComponent implements OnInit {
     description: '',
   });
 
+  // az API nem szűr, ezért a szűrés itt történik
   filtered = computed(() => {
-    const text = this.search().toLowerCase();
+    const text = this.search().trim().toLowerCase();
+    const { from, to, wallet_id, category_id, type } = this.filterValue();
     const key = this.sortBy();
     const direction = this.asc() ? 1 : -1;
     const value = (t: Transaction) => key === 'date' ? Date.parse(t.date) : Number(t.amount);
     return this.rows()
-      .filter(t => (t.description ?? '').toLowerCase().includes(text))
+      .filter(t => {
+        const day = this.day(t.date);
+        return (!from || day >= from) && (!to || day <= to)
+          && (!wallet_id || t.wallet_id === wallet_id)
+          && (!category_id || t.category_id === category_id)
+          && (!type || t.type === type)
+          && (!text || this.searchText(t).includes(text));
+      })
       .sort((a, b) => (value(a) - value(b)) * direction);
   });
 
@@ -54,6 +66,15 @@ export class TransactionsComponent implements OnInit {
   visible = computed(() => this.filtered().slice((this.current() - 1) * 10, this.current() * 10));
   income = computed(() => this.sum('income'));
   expense = computed(() => this.sum('expense'));
+
+  constructor() {
+    // új szűrésnél vissza az első oldalra
+    effect(() => {
+      this.filterValue();
+      this.search();
+      untracked(() => this.page.set(1));
+    });
+  }
 
   ngOnInit() {
     this.api.selectAll('wallets').subscribe({
@@ -68,11 +89,7 @@ export class TransactionsComponent implements OnInit {
   }
 
   load() {
-    let params = new HttpParams();
-    for (const [key, value] of Object.entries(this.filter.getRawValue())) {
-      if (value) params = params.set(key, value);
-    }
-    this.api.selectAll('transactions', params).subscribe({
+    this.api.selectAll('transactions').subscribe({
       next: res => this.rows.set(res as Transaction[]),
       error: (err: HttpErrorResponse) => {
         this.rows.set([]);
@@ -81,15 +98,9 @@ export class TransactionsComponent implements OnInit {
     });
   }
 
-  apply() {
-    this.page.set(1);
-    this.load();
-  }
-
   clearFilters() {
     this.filter.reset();
     this.search.set('');
-    this.apply();
   }
 
   sort(key: 'date' | 'amount') {
@@ -147,6 +158,19 @@ export class TransactionsComponent implements OnInit {
 
   money(value: number | string) {
     return `${Number(value).toLocaleString('hu-HU', { maximumFractionDigits: 2 })} Ft`;
+  }
+
+  // az API dátuma ISO formátumú, a szűrő yyyy-MM-dd; a helyi nap kell
+  private day(date: string) {
+    return new Date(date).toLocaleDateString('sv-SE');
+  }
+
+  // a keresés a megjegyzésben, a kategóriában, a pénztárcában, az összegben és a dátumban (2026.12.15. vagy 2026-12-15) talál
+  private searchText(t: Transaction) {
+    const day = this.day(t.date);
+    return [t.description ?? '', this.category(t.category_id)?.name ?? '', this.walletName(t.wallet_id),
+      t.amount, Number(t.amount).toString(), day, day.replaceAll('-', '.') + '.']
+      .join(' ').toLowerCase();
   }
 
   private sum(type: 'income' | 'expense') {
