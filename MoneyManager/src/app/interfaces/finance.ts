@@ -9,7 +9,6 @@ export interface Category {
   ID: number;
   name: string;
   type: 'income' | 'expense';
-  icon: string;
 }
 
 export interface Transaction {
@@ -50,4 +49,13 @@ export interface RecurringTransaction {
   end_date: string | null;
   next_due_date: string | null;
   is_active: number;
+}
+
+export interface Transfer {
+  id: number;
+  source_wallet_id: number;
+  target_wallet_id: number;
+  amount: string;
+  date: string;
+  description: string;
 }

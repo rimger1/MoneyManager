@@ -1,0 +1,15 @@
+:host ::ng-deep .fc {
+  --fc-page-bg-color: var(--bs-body-bg);
+  --fc-neutral-bg-color: var(--bs-tertiary-bg);
+  --fc-border-color: var(--bs-border-color);
+  --fc-today-bg-color: rgba(13, 110, 253, 0.12);
+  --fc-button-bg-color: var(--bs-primary);
+  --fc-button-border-color: var(--bs-primary);
+  --fc-button-hover-bg-color: #0b5ed7;
+  --fc-button-hover-border-color: #0a58ca;
+  --fc-button-active-bg-color: #0a58ca;
+  --fc-button-active-border-color: #0a53be;
+  color: var(--bs-body-color);
+}
+:host ::ng-deep .fc a { color: inherit; text-decoration: none; }
+:host ::ng-deep .fc-event { cursor: pointer; }
