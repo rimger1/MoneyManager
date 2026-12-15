@@ -1,1 +1,129 @@
-<p>statistics works!</p>
+<div class="container-fluid py-4">
+  <h1 class="h3 mb-3">Statisztikák</h1>
+
+  @if (loading()) {
+    <div class="text-center py-3">
+      <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Betöltés…</span></div>
+    </div>
+  }
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+  <form class="card mb-4" [formGroup]="filter">
+    <div class="card-body">
+      <h2 class="h5 mb-3">Szűrés</h2>
+      <div class="row g-2">
+        <div class="col-6 col-md-3">
+          <label class="form-label small text-body-secondary">Ettől</label>
+          <input type="date" class="form-control" formControlName="from">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label small text-body-secondary">Eddig</label>
+          <input type="date" class="form-control" formControlName="to">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-body-secondary">Pénztárca</label>
+          <select class="form-select" formControlName="wallet_id">
+            <option [ngValue]="0">Összes</option>
+            @for (w of wallets(); track w.ID) { <option [ngValue]="w.ID">{{ w.name }}</option> }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-body-secondary">Kategória</label>
+          <select class="form-select" formControlName="category_id">
+            <option [ngValue]="0">Összes</option>
+            @for (c of categories(); track c.ID) { <option [ngValue]="c.ID">{{ c.name }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end mt-3">
+        <button type="button" class="btn btn-secondary" (click)="clearFilters()">Szűrők törlése</button>
+      </div>
+    </div>
+  </form>
+
+  @if (!loading() && !error()) {
+    <div class="row g-3 mb-4">
+      @for (card of cards(); track card.title) {
+        <div class="col-12 col-sm-6 col-xl-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3">
+              <i class="bi {{ card.icon }} fs-2 text-{{ card.color }}"></i>
+              <div>
+                <div class="text-body-secondary small">{{ card.title }}</div>
+                <div class="fs-4 fw-bold">{{ money(card.value) }}</div>
+                @if (card.title === 'Legnagyobb kiadás' && largest()) {
+                  <div class="small text-body-secondary">{{ categoryName(largest()!.category_id) }}@if (largest()!.description) { · {{ largest()!.description }} }</div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading() && !error()) {
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Havi bevételek és kiadások</h2>
+            <select class="form-select form-select-sm w-auto" aria-label="Év" [value]="year()"
+                    (change)="year.set(+$any($event.target).value)">
+              @for (y of years(); track y) { <option [value]="y" [selected]="y === year()">{{ y }}</option> }
+            </select>
+          </div>
+          <div class="chart-box"><canvas #monthly></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Kiadások kategóriánként</h2>
+          @if (expenseSlices().length) {
+            <div class="chart-box"><canvas #expense></canvas></div>
+          } @else {
+            <p class="text-body-secondary mb-0">Nincs kiadás.</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Bevételek kategóriánként</h2>
+          @if (incomeSlices().length) {
+            <div class="chart-box"><canvas #income></canvas></div>
+          } @else {
+            <p class="text-body-secondary mb-0">Nincs bevétel.</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Egyenlegváltozás@if (balanceWallet()) {: {{ balanceWallet()!.name }} }</h2>
+            @if (!filter.controls.wallet_id.value) {
+              <select class="form-select form-select-sm w-auto" aria-label="Pénztárca"
+                      (change)="balanceWalletId.set(+$any($event.target).value)">
+                @for (w of wallets(); track w.ID) { <option [value]="w.ID" [selected]="w.ID === balanceWallet()!.ID">{{ w.name }}</option> }
+              </select>
+            }
+          </div>
+          @if (balanceHistory().length) {
+            <div class="chart-box"><canvas #balance></canvas></div>
+          } @else {
+            <p class="text-body-secondary mb-0">Nincs adat a kiválasztott időszakban.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  }
