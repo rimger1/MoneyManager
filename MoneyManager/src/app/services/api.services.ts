@@ -35,6 +35,11 @@ export class ApiServices {
     return this.check(this.http.put(`${this.server}/${table}/${id}`, data, { headers: this.tokenHeader() }));
   }
 
+  // tetszőleges útvonalra, pl. recurring/5/status
+  patch(path: string, data: object) {
+    return this.check(this.http.patch(`${this.server}/${path}`, data, { headers: this.tokenHeader() }));
+  }
+
   put(table: string, data: object) {
     return this.check(this.http.put(`${this.server}/${table}`, data, { headers: this.tokenHeader() }));
   }

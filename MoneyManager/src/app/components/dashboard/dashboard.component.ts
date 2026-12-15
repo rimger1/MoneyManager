@@ -2,11 +2,11 @@ import { Component, computed, effect, ElementRef, OnDestroy, OnInit, signal, vie
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, forkJoin, Observable, of, throwError } from 'rxjs';
-import { Chart, registerables } from 'chart.js';
+import { BarController, BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip } from 'chart.js';
 import { ApiServices } from '../../services/api.services';
 import { Category, MonthlyResult, Transaction, Wallet } from '../../interfaces/finance';
 
-Chart.register(...registerables);
+Chart.register(BarController, BarElement, CategoryScale, Legend, LinearScale, Tooltip);
 
 @Component({
   selector: 'app-dashboard',

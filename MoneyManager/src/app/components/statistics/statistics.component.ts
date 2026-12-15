@@ -3,11 +3,16 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { catchError, forkJoin, Observable, of, throwError } from 'rxjs';
-import { Chart, ChartConfiguration, registerables } from 'chart.js';
+import { ArcElement, BarController, BarElement, CategoryScale, Chart, ChartConfiguration, DoughnutController, Filler, Legend,
+  LinearScale, LineController, LineElement, PieController, PointElement, Tooltip,
+} from 'chart.js';
 import { ApiServices } from '../../services/api.services';
 import { Category, Transaction, Wallet } from '../../interfaces/finance';
 
-Chart.register(...registerables);
+Chart.register(
+  ArcElement, BarController, BarElement, CategoryScale, DoughnutController, Filler, Legend,
+  LinearScale, LineController, LineElement, PieController, PointElement, Tooltip
+);
 
 interface Slice {
   label: string;

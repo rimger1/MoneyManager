@@ -35,3 +35,19 @@ export interface Category {
   color: string;
   icon: string;
 }
+
+export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export interface RecurringTransaction {
+  id: number;
+  wallet_id: number;
+  category_id: number;
+  transaction_type: 'income' | 'expense';
+  amount: string;
+  note: string | null;
+  frequency: Frequency;
+  start_date: string;
+  end_date: string | null;
+  next_due_date: string | null;
+  is_active: number;
+}

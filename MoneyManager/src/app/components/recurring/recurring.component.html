@@ -1,1 +1,149 @@
-<p>recurring works!</p>
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Rendszeres tranzakciók</h1>
+    <button class="btn btn-primary" (click)="open()"><i class="bi bi-plus-lg me-1"></i>Új rendszeres tranzakció</button>
+  </div>
+
+  @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+  @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+  @if (loading()) {
+    <div class="text-center"><div class="spinner-border text-primary"></div></div>
+  } @else {
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Típus</th>
+                <th>Kategória</th>
+                <th>Pénztárca</th>
+                <th>Megjegyzés</th>
+                <th class="text-end">Összeg</th>
+                <th>Gyakoriság</th>
+                <th>Következő esedékesség</th>
+                <th>Állapot</th>
+                <th class="text-end">Műveletek</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows(); track r.id) {
+                <tr [class.text-body-secondary]="!r.is_active">
+                  <td>
+                    <span class="badge" [class.text-bg-success]="r.transaction_type === 'income'" [class.text-bg-danger]="r.transaction_type === 'expense'">
+                      {{ r.transaction_type === 'income' ? 'Bevétel' : 'Kiadás' }}
+                    </span>
+                  </td>
+                  <td><i class="bi me-2" [class]="category(r.category_id)?.icon"></i>{{ category(r.category_id)?.name ?? '–' }}</td>
+                  <td>{{ walletName(r.wallet_id) }}</td>
+                  <td>{{ r.note }}</td>
+                  <td class="text-end text-nowrap" [class.text-success]="r.is_active && r.transaction_type === 'income'" [class.text-danger]="r.is_active && r.transaction_type === 'expense'">
+                    {{ r.transaction_type === 'income' ? '+' : '−' }}{{ money(r.amount) }}
+                  </td>
+                  <td>{{ frequencyLabel(r.frequency) }}</td>
+                  <td class="text-nowrap">
+                    @if (!r.is_active) { – }
+                    @else if (r.next_due_date) { {{ r.next_due_date | date: 'yyyy.MM.dd.' }} }
+                    @else { Lejárt }
+                  </td>
+                  <td>
+                    <span class="badge" [class.text-bg-primary]="r.is_active" [class.text-bg-secondary]="!r.is_active">
+                      {{ r.is_active ? 'Aktív' : 'Szünetel' }}
+                    </span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <button class="btn btn-sm btn-outline-secondary me-1" [attr.aria-label]="r.is_active ? 'Szüneteltetés' : 'Aktiválás'"
+                            [title]="r.is_active ? 'Szüneteltetés' : 'Aktiválás'" (click)="toggle(r)">
+                      <i class="bi" [class.bi-pause-fill]="r.is_active" [class.bi-play-fill]="!r.is_active"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary me-1" aria-label="Szerkesztés" (click)="open(r)"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" aria-label="Törlés" (click)="toDelete.set(r)"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="9" class="text-center">Még nincs rendszeres tranzakciód.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+@if (formOpen() || toDelete()) {
+  <div class="modal d-block overflow-auto" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        @if (formOpen()) {
+          <form [formGroup]="form" (ngSubmit)="save()">
+            <div class="modal-header">
+              <h2 class="modal-title h5">{{ editId() === null ? 'Új rendszeres tranzakció' : 'Rendszeres tranzakció szerkesztése' }}</h2>
+              <button type="button" class="btn-close" aria-label="Bezárás" (click)="close()"></button>
+            </div>
+            <div class="modal-body">
+              <div class="btn-group w-100 mb-3">
+                <input type="radio" class="btn-check" id="income" value="income" formControlName="transaction_type" (change)="form.patchValue({ category_id: 0 })">
+                <label class="btn btn-outline-success" for="income">Bevétel</label>
+                <input type="radio" class="btn-check" id="expense" value="expense" formControlName="transaction_type" (change)="form.patchValue({ category_id: 0 })">
+                <label class="btn btn-outline-danger" for="expense">Kiadás</label>
+              </div>
+
+              <label class="form-label" for="wallet">Pénztárca</label>
+              <select id="wallet" class="form-select mb-3" formControlName="wallet_id">
+                <option [ngValue]="0" disabled>Válassz...</option>
+                @for (w of wallets(); track w.ID) { <option [ngValue]="w.ID">{{ w.name }}</option> }
+              </select>
+
+              <label class="form-label" for="category">Kategória</label>
+              <select id="category" class="form-select mb-3" formControlName="category_id">
+                <option [ngValue]="0" disabled>Válassz...</option>
+                @for (c of categoriesOfType(); track c.ID) { <option [ngValue]="c.ID">{{ c.name }}</option> }
+              </select>
+
+              <label class="form-label" for="amount">Összeg (Ft)</label>
+              <input id="amount" type="number" step="0.01" class="form-control mb-3" formControlName="amount">
+
+              <label class="form-label" for="frequency">Ismétlődés gyakorisága</label>
+              <select id="frequency" class="form-select mb-3" formControlName="frequency">
+                @for (f of frequencies; track f.value) { <option [value]="f.value">{{ f.label }}</option> }
+              </select>
+
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <label class="form-label" for="start">Kezdő dátum</label>
+                  <input id="start" type="date" class="form-control" formControlName="start_date">
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="end">Befejező dátum</label>
+                  <input id="end" type="date" class="form-control" formControlName="end_date">
+                </div>
+              </div>
+
+              <label class="form-label" for="note">Megjegyzés</label>
+              <textarea id="note" class="form-control" rows="2" formControlName="note"></textarea>
+
+              @if (form.touched && form.hasError('range')) {
+                <div class="text-danger small mt-2">A befejező dátum nem lehet a kezdő dátum előtt.</div>
+              } @else if (form.invalid && form.touched) {
+                <div class="text-danger small mt-2">Tölts ki minden kötelező mezőt, az összeg legyen nagyobb 0-nál.</div>
+              }
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" (click)="close()">Mégse</button>
+              <button class="btn btn-primary">Mentés</button>
+            </div>
+          </form>
+        } @else {
+          <div class="modal-body">Biztosan törlöd ezt a rendszeres tranzakciót?</div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="close()">Mégse</button>
+            <button class="btn btn-danger" (click)="remove()">Törlés</button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+}
