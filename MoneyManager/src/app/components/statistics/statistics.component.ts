@@ -165,7 +165,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
 
     effect(() => {
       const data = this.expenseSlices();
-      this.draw('expense', this.expenseCanvas(), this.pie('doughnut', data));
+      this.draw('expense', this.expenseCanvas(), this.pie('doughnut', data, 'Összes kiadás'));
     });
 
     effect(() => {

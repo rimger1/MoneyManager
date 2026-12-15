@@ -116,7 +116,7 @@ export class TransactionsComponent implements OnInit {
     if (this.form.invalid) return this.form.markAllAsTouched();
     const id = this.editId();
     const data = this.form.getRawValue();
-    const request = id === null ? this.api.insert('transactions', data) : this.api.replace('transactions', id, data);
+    const request = id === null ? this.api.insert('transactions', data) : this.api.update('transactions', id, data);
     request.subscribe({
       next: () => this.done('Tranzakció elmentve.'),
       error: () => this.error.set('A mentés nem sikerült.'),

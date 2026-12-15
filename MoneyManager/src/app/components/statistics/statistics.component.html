@@ -80,9 +80,9 @@
     </div>
 
     <div class="col-12 col-xl-6">
-      <div class="card h-100">
+      <div class="card h-100 shadow-sm">
         <div class="card-body">
-          <h2 class="h5">Kiadások kategóriánként</h2>
+          <h2 class="h5 mb-3"><i class="bi bi-pie-chart text-primary me-2"></i>Kiadások kategóriánként</h2>
           @if (expenseSlices().length) {
             <div class="chart-box"><canvas #expense></canvas></div>
           } @else {
@@ -93,9 +93,9 @@
     </div>
 
     <div class="col-12 col-xl-6">
-      <div class="card h-100">
+      <div class="card h-100 shadow-sm">
         <div class="card-body">
-          <h2 class="h5">Bevételek kategóriánként</h2>
+          <h2 class="h5 mb-3"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Bevételek kategóriánként</h2>
           @if (incomeSlices().length) {
             <div class="chart-box"><canvas #income></canvas></div>
           } @else {
@@ -127,3 +127,4 @@
     </div>
   </div>
   }
+</div>
