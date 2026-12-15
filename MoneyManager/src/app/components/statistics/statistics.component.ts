@@ -34,7 +34,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
   error = signal('');
 
   filter = this.fb.nonNullable.group({ from: '', to: '', wallet_id: 0, category_id: 0 });
-  // a szűrő minden változása azonnal frissíti a grafikonokat
+
   private filterValue = toSignal(this.filter.valueChanges, { initialValue: this.filter.getRawValue() });
 
   monthlyCanvas = viewChild<ElementRef<HTMLCanvasElement>>('monthly');
@@ -43,7 +43,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
   incomeCanvas = viewChild<ElementRef<HTMLCanvasElement>>('income');
   private charts: Record<string, Chart> = {};
 
-  // a szűrőnek megfelelő tranzakciók
+
   filtered = computed(() => {
     const { from, to, wallet_id, category_id } = this.filterValue();
     return this.transactions().filter(t => {
@@ -60,7 +60,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     return [...years].sort((a, b) => b - a);
   });
 
-  // a hónapnevek rövid alakja, a hiányzó hónapok nullával
+   // a hónapnevek rövid alakja, a hiányzó hónapok nullával
   monthly = computed(() => {
     const year = this.year();
     const rows = Array.from({ length: 12 }, (_, i) => ({
@@ -79,7 +79,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
   expenseSlices = computed(() => this.slices('expense'));
   incomeSlices = computed(() => this.slices('income'));
 
-  // a pénztárca egyenlege a mostani egyenlegből visszafelé számolva
+   
   balanceHistory = computed(() => {
     const wallet = this.balanceWallet();
     if (!wallet) return [];
@@ -89,14 +89,14 @@ export class StatisticsComponent implements OnInit, OnDestroy {
       const day = this.day(t.date);
       days.set(day, (days.get(day) ?? 0) + (t.type === 'income' ? 1 : -1) * Number(t.amount));
     }
-    const dates = [...days.keys()].sort();
     let balance = Number(wallet.balance);
-    const points = dates.map(date => ({ date, balance: 0 })).reverse();
-    for (const point of points) {
-      point.balance = balance;
-      balance -= days.get(point.date) ?? 0;
-    }
-    return points.reverse().filter(p => (!from || p.date >= from) && (!to || p.date <= to));
+    const points = [...days.keys()].sort().map(date => {
+      balance += days.get(date) ?? 0;
+      return { date, label: date.replaceAll('-', '.') + '.', balance };
+    });
+    const shown = points.filter(p => (!from || p.date >= from) && (!to || p.date <= to));
+    
+    return from ? shown : [{ date: '', label: 'Nyitóegyenleg', balance: Number(wallet.balance) }, ...shown];
   });
 
   balanceWallet = computed(() => {
@@ -107,7 +107,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
   income = computed(() => this.sum('income'));
   expense = computed(() => this.sum('expense'));
 
-  // az utolsó hónap eredménye, amelyben van tranzakció
+ 
   lastMonth = computed(() => {
     const months = [...new Set(this.filtered().map(t => this.day(t.date).slice(0, 7)))].sort();
     const key = months[months.length - 1];
@@ -124,7 +124,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     return expenses.reduce<Transaction | null>((max, t) => !max || Number(t.amount) > Number(max.amount) ? t : max, null);
   });
 
-  // az átlagok az első tranzakciótól (vagy a szűrő kezdetétől) a szűrő végéig vagy a mai napig tartanak
+ 
   span = computed(() => {
     const days = this.filtered().map(t => this.day(t.date)).sort();
     const { from, to } = this.filterValue();
@@ -178,7 +178,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
       this.draw('balance', this.balanceCanvas(), {
         type: 'line',
         data: {
-          labels: data.map(p => p.date.replaceAll('-', '.') + '.'),
+          labels: data.map(p => p.label),
           datasets: [{ label: 'Egyenleg', data: data.map(p => p.balance), borderColor: '#0d6efd', backgroundColor: '#0d6efd33', fill: true, tension: 0.2 }],
         },
         options: { responsive: true, maintainAspectRatio: false },
@@ -213,7 +213,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     this.filter.reset();
   }
 
-  // az API 404-et ad, ha még nincs adat: ez üres lista
+ 
   private load<T>(url: string) {
     return (this.api.selectAll(url) as Observable<T[]>).pipe(
       catchError((err: HttpErrorResponse) => err.status === 404 ? of([] as T[]) : throwError(() => err))
@@ -225,7 +225,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     if (canvas) this.charts[key] = new Chart(canvas.nativeElement, config);
   }
 
-    // a kördiagram jelmagyarázata: név – összeg (arány), a szeletekben az arány, a lyukas kör közepén az összeg
+  
   private pie(type: 'pie' | 'doughnut', data: Slice[], center = ''): ChartConfiguration {
     const total = data.reduce((sum, s) => sum + s.value, 0);
     const percent = (value: number) =>
@@ -301,7 +301,6 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     };
   }
 
-  // a tranzakciók összege kategóriánként, a legnagyobbal kezdve
   private slices(type: 'income' | 'expense'): Slice[] {
     const totals = new Map<number, number>();
     for (const t of this.filtered().filter(t => t.type === type)) {
@@ -319,7 +318,7 @@ export class StatisticsComponent implements OnInit, OnDestroy {
     return this.filtered().filter(t => t.type === type).reduce((total, t) => total + Number(t.amount), 0);
   }
 
-  // az API dátuma ISO formátumú, a szűrő yyyy-MM-dd; a helyi nap kell
+ 
   private day(date: string) {
     return new Date(date).toLocaleDateString('sv-SE');
   }
